@@ -200,6 +200,56 @@ services:
       ofelia.job-run.phpbu.container: "phpbu"
 ```
 
+Ofelia can also run phpbu inside a container that stays up (`job-exec`):
+
+```yaml
+services:
+  backup:
+    image: ghcr.io/lufox-digital/phpbu-docker:latest
+    entrypoint: ["tail", "-f", "/dev/null"]
+    volumes:
+      - ./config:/config:ro
+      - ./backups:/backups
+    labels:
+      ofelia.enabled: "true"
+      ofelia.job-exec.database.schedule: "0 0 2 * * *"
+      ofelia.job-exec.database.command: "/app/vendor/bin/phpbu --configuration=/config/backup.json"
+
+  scheduler:
+    image: ghcr.io/lufox-digital/ofelia:latest
+    # only jobs of this compose project, not of every container on the host
+    command: daemon -f label=com.docker.compose.project=${COMPOSE_PROJECT_NAME}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - backup
+```
+
+- **Path:** the program is `/app/vendor/bin/phpbu`. The image has no `/app/phpbu`; a job with that path ends with exit code 127.
+- **Entrypoint:** without the `entrypoint` line the container prints the help and exits, and `job-exec` needs a running container.
+- **Permissions:** phpbu runs as UID 1000. Make the backup directory writable for UID 1000, or add `ofelia.job-exec.database.user: root`.
+
+After the first scheduled run, check that a backup file exists and that the Ofelia log shows `failed: false`.
+
+### Detecting a Failed Dump
+
+With `"compress": "gzip"`, phpbu pipes `mysqldump` into `gzip`. The exit code of the pipe is the exit code of `gzip`, so a failed dump leaves a 20-byte file and the run reports success. A size check turns that into a failure:
+
+```json
+"checks": [
+  { "type": "sizemin", "value": "1k" }
+]
+```
+
+### Database Servers Without TLS
+
+The MariaDB client in the image requires TLS and verifies the certificate of the server. Against a server without TLS it stops with `TLS/SSL error: SSL is required, but the server does not support it`. To allow such a server, put a `my.cnf` next to the phpbu configuration and set `MYSQL_HOME` to its directory (`MYSQL_HOME=/config`):
+
+```ini
+[client]
+skip-ssl-verify-server-cert
+```
+
 ## Configuration
 
 ### Environment Variables
