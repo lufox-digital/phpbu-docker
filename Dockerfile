@@ -10,10 +10,12 @@ RUN addgroup -g 1000 phpbu && \
 
 # Install runtime dependencies only
 # Note: redis package includes redis-cli for Redis backups
+# mariadb-connector-c holds the login plugin for MySQL 8 (caching_sha2_password)
 # hadolint ignore=DL3018
 RUN apk --no-cache --update upgrade && \
     apk --no-cache add \
         mysql-client \
+        mariadb-connector-c \
         postgresql-client \
         mongodb-tools \
         redis \

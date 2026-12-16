@@ -44,7 +44,8 @@ chmod 755 "$WORK" "$WORK/mysqldump"
 chmod 644 "$WORK/backup.json"
 
 run() {
-  docker run --rm -e "DUMP_EXIT_CODE=$1" \
+  local exit_code="$1"
+  docker run --rm -e "DUMP_EXIT_CODE=$exit_code" \
     -v "$WORK:/stand-in:ro" \
     "$IMAGE" --configuration=/stand-in/backup.json
 }
