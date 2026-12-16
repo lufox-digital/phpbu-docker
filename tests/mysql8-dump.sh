@@ -4,7 +4,7 @@
 #
 # End-to-end test of a dump from a MySQL 8 server. Its default login method is
 # caching_sha2_password, and the client loads that method from a plugin file.
-# Without the file every dump from such a server fails.
+# Without the file a dump with that login method fails.
 #
 # Usage: tests/mysql8-dump.sh <image>
 
