@@ -17,7 +17,7 @@ RUN_ID="phpbu-mysql8-test-$$"
 WORK="$(mktemp -d)"
 
 cleanup() {
-  docker rm -f "$RUN_ID-server" >/dev/null 2>&1 || true
+  docker rm -fv "$RUN_ID-server" >/dev/null 2>&1 || true
   docker network rm "$RUN_ID" >/dev/null 2>&1 || true
   rm -rf "$WORK"
 }
