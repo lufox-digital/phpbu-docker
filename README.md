@@ -206,6 +206,7 @@ Ofelia can also run phpbu inside a container that stays up (`job-exec`):
 services:
   backup:
     image: ghcr.io/lufox-digital/phpbu-docker:latest
+    restart: unless-stopped
     entrypoint: ["tail", "-f", "/dev/null"]
     volumes:
       - ./config:/config:ro
@@ -214,10 +215,11 @@ services:
       ofelia.enabled: "true"
       ofelia.job-exec.database.schedule: "0 0 2 * * *"
       ofelia.job-exec.database.user: "default"
-      ofelia.job-exec.database.command: "/app/vendor/bin/phpbu --configuration=/config/backup.json"
+      ofelia.job-exec.database.command: "/app/docker-entrypoint.sh --configuration=/config/backup.json"
 
   scheduler:
     image: ghcr.io/lufox-digital/ofelia:latest
+    restart: unless-stopped
     # only jobs of this compose project, not of every container on the host
     command: daemon -f label=com.docker.compose.project=${COMPOSE_PROJECT_NAME}
     volumes:
@@ -226,7 +228,7 @@ services:
       - backup
 ```
 
-- **Path:** the program is `/app/vendor/bin/phpbu`. The image has no `/app/phpbu`; a job with that path ends with exit code 127.
+- **Path:** `/app/docker-entrypoint.sh` applies `TZ` and starts `/app/vendor/bin/phpbu`. A job that calls the program directly writes file names in UTC. The image has no `/app/phpbu`; a job with that path ends with exit code 127.
 - **Entrypoint:** without the `entrypoint` line the container prints the help and exits, and `job-exec` needs a running container.
 - **Permissions:** Ofelia runs a `job-exec` as `nobody` unless the job sets a user. The value `default` takes the user of the image, UID 1000, so make the backup directory writable for UID 1000.
 
@@ -242,9 +244,9 @@ With `"compress": "gzip"`, phpbu pipes `mysqldump` into `gzip`. This image sets 
 ]
 ```
 
-### Database Servers Without TLS
+### Database Servers Without TLS or With Their Own Certificate
 
-The MariaDB client in the image requires TLS and verifies the certificate of the server. Against a server without TLS it stops with `TLS/SSL error: SSL is required, but the server does not support it`. To allow such a server, put a `my.cnf` next to the phpbu configuration and set `MYSQL_HOME` to its directory (`MYSQL_HOME=/config`):
+The MariaDB client in the image requires TLS and verifies the certificate of the server. Against a server without TLS it stops with `TLS/SSL error: SSL is required, but the server does not support it`. Against a MySQL 8 server with its generated certificate it stops with `TLS/SSL error: self-signed certificate in certificate chain`. To allow such a server, put a `my.cnf` next to the phpbu configuration and set `MYSQL_HOME` to its directory (`MYSQL_HOME=/config`):
 
 ```ini
 [client]
