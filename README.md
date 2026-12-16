@@ -213,6 +213,7 @@ services:
     labels:
       ofelia.enabled: "true"
       ofelia.job-exec.database.schedule: "0 0 2 * * *"
+      ofelia.job-exec.database.user: "default"
       ofelia.job-exec.database.command: "/app/vendor/bin/phpbu --configuration=/config/backup.json"
 
   scheduler:
@@ -227,13 +228,13 @@ services:
 
 - **Path:** the program is `/app/vendor/bin/phpbu`. The image has no `/app/phpbu`; a job with that path ends with exit code 127.
 - **Entrypoint:** without the `entrypoint` line the container prints the help and exits, and `job-exec` needs a running container.
-- **Permissions:** phpbu runs as UID 1000. Make the backup directory writable for UID 1000, or add `ofelia.job-exec.database.user: root`.
+- **Permissions:** Ofelia runs a `job-exec` as `nobody` unless the job sets a user. The value `default` takes the user of the image, UID 1000, so make the backup directory writable for UID 1000.
 
 After the first scheduled run, check that a backup file exists and that the Ofelia log shows `failed: false`.
 
 ### Detecting a Failed Dump
 
-With `"compress": "gzip"`, phpbu pipes `mysqldump` into `gzip`. The exit code of the pipe is the exit code of `gzip`, so a failed dump leaves a 20-byte file and the run reports success. A size check turns that into a failure:
+With `"compress": "gzip"`, phpbu pipes `mysqldump` into `gzip`. This image sets `pipefail`, so a dump that fails or breaks off ends the run with a failure. Plain phpbu and older images read only the exit code of `gzip` and report success. A size check catches a dump that is almost empty there, but no dump that breaks off later:
 
 ```json
 "checks": [
