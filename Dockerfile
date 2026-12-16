@@ -10,10 +10,12 @@ RUN addgroup -g 1000 phpbu && \
 
 # Install runtime dependencies only
 # Note: redis package includes redis-cli for Redis backups
+# mariadb-connector-c holds the login plugin for MySQL 8 (caching_sha2_password)
 # hadolint ignore=DL3018
 RUN apk --no-cache --update upgrade && \
     apk --no-cache add \
         mysql-client \
+        mariadb-connector-c \
         postgresql-client \
         mongodb-tools \
         redis \
@@ -66,6 +68,15 @@ RUN composer install \
     # Clean up composer cache
     rm -rf /tmp/composer
 
+# phpbu pipes a database dump into the compressor. Without pipefail the exit
+# code is the one of the compressor, and a dump that breaks off passes as a
+# good backup. The library has the switch, but phpbu never sets it.
+# The grep ends the build when an update changes the line.
+# hadolint ignore=SC2016
+RUN cli=vendor/sebastianfeldmann/cli/src/CommandLine.php && \
+    sed -i 's/private \$pipeFail = false;/private $pipeFail = true;/' "$cli" && \
+    grep -qF 'private $pipeFail = true;' "$cli"
+
 #########################################
 # Build stage - compile dependencies (full)
 FROM base-full AS build-full
@@ -94,6 +105,15 @@ RUN composer install \
     --classmap-authoritative && \
     # Clean up composer cache
     rm -rf /tmp/composer
+
+# phpbu pipes a database dump into the compressor. Without pipefail the exit
+# code is the one of the compressor, and a dump that breaks off passes as a
+# good backup. The library has the switch, but phpbu never sets it.
+# The grep ends the build when an update changes the line.
+# hadolint ignore=SC2016
+RUN cli=vendor/sebastianfeldmann/cli/src/CommandLine.php && \
+    sed -i 's/private \$pipeFail = false;/private $pipeFail = true;/' "$cli" && \
+    grep -qF 'private $pipeFail = true;' "$cli"
 
 #########################################
 # Final stage - minimal production image

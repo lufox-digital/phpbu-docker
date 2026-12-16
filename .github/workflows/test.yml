@@ -110,6 +110,12 @@ jobs:
             --configuration=/config/backup.json \
             --simulate
 
+      - name: Test that a broken dump fails
+        run: tests/broken-dump.sh phpbu:${{ matrix.variant }}
+
+      - name: Test a dump from MySQL 8
+        run: tests/mysql8-dump.sh phpbu:${{ matrix.variant }}
+
       - name: Test full variant extras
         if: matrix.variant == 'ci-full'
         run: |
