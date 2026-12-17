@@ -2,7 +2,7 @@
 #########################################
 # Base stage - minimal runtime dependencies
 # Pin to digest for supply chain security (renovate will update)
-FROM php:8.6-alpine@sha256:ca671116dd094a156512b434feecf5b5c36864b06813135e356d3259fd453b19 AS base
+FROM php:8.6-alpine@sha256:e6bb650dff01e3d3e8f92ebae3da5bd30cea039b3550efbfba2f3a6e5bc636ec AS base
 
 # Security: Create non-root user early
 RUN addgroup -g 1000 phpbu && \
