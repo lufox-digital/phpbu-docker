@@ -52,7 +52,7 @@ This project implements the following security practices:
 
 ### Supply Chain Security
 - Signed images with Cosign (keyless OIDC)
-- SBOM generation for dependency tracking
+- SBOM per image as signed CycloneDX attestation
 - SLSA Build Level 3 provenance attestation
 - Dependabot for automated dependency updates
 - Gitleaks scanning for secrets
@@ -72,9 +72,12 @@ cosign verify ghcr.io/lufox-digital/phpbu-docker:latest \
   --certificate-github-workflow-repository lufox-digital/phpbu-docker \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
-# Download SBOM (in-image BuildKit attestation, one document per platform)
-docker buildx imagetools inspect ghcr.io/lufox-digital/phpbu-docker:latest \
-  --format '{{ json .SBOM }}' > sbom.json
+# Verify and download the CycloneDX SBOM (packages of the linux/amd64 image)
+cosign verify-attestation ghcr.io/lufox-digital/phpbu-docker:latest --type cyclonedx \
+  --certificate-identity https://github.com/lufox-digital/.github/.github/workflows/build-container-bake.yml@refs/heads/main \
+  --certificate-github-workflow-repository lufox-digital/phpbu-docker \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com > attestation.json &&
+  jq '.payload | @base64d | fromjson | .predicate' attestation.json > sbom.cdx.json
 ```
 
 ## Security Contact

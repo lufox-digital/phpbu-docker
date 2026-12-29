@@ -49,6 +49,13 @@ jobs:
       attest: true
       sbom: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
       provenance: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 'false' || '' }}
+      # CycloneDX SBOM per pushed image: the packages of its composer.lock plus
+      # a scan of the image, attached as a signed attestation. The two targets
+      # install different manifests.
+      sbom-attest: true
+      sbom-composer-file: |
+        minimal=app/composer.json
+        full=app/full/composer.json
       # The weekly run exists to pick up OS patches through `apk upgrade`.
       # With the layer cache on, that step is restored from the previous
       # build and the rebuild publishes the same packages again.
