@@ -1,5 +1,27 @@
 # syntax=docker/dockerfile:1.29
 #########################################
+# Build stage - mongodump and mongorestore from source
+# Alpine ships version 100.14.1, whose Go modules have known vulnerabilities.
+# Remove this stage and install mongodb-tools again as soon as the Alpine
+# package has version 100.18.0 or newer.
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS mongo-tools
+
+ARG MONGO_TOOLS_VERSION=100.18.0
+ARG MONGO_TOOLS_COMMIT=21a342dfee6468ad9350d156d25086da64dd03b1
+ARG TARGETOS TARGETARCH
+
+ADD --checksum=${MONGO_TOOLS_COMMIT} https://github.com/mongodb/mongo-tools.git#${MONGO_TOOLS_VERSION} /src
+WORKDIR /src
+
+# The repository holds all modules in vendor/, so the build needs no network.
+RUN --network=none for tool in mongodump mongorestore; do \
+        CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build \
+            -mod=vendor -trimpath \
+            -ldflags "-s -w -X main.VersionStr=${MONGO_TOOLS_VERSION} -X main.GitCommit=${MONGO_TOOLS_COMMIT}" \
+            -o "/out/$tool" "./$tool/main" || exit 1; \
+    done
+
+#########################################
 # Base stage - minimal runtime dependencies
 # Pin to digest for supply chain security (renovate will update)
 FROM php:8.6-alpine@sha256:f8de47c5fe9444c5f58d92e16955465c31a6fe7667e0324eaf6d72ac8e54905a AS base
@@ -17,12 +39,13 @@ RUN apk --no-cache --update upgrade && \
         mysql-client \
         mariadb-connector-c \
         postgresql-client \
-        mongodb-tools \
         redis \
         ca-certificates \
         tzdata && \
     # Remove apk cache, temp files, and unnecessary files
     rm -rf /var/cache/apk/* /tmp/* /root/.cache /var/log/*
+
+COPY --from=mongo-tools /out/ /usr/local/bin/
 
 WORKDIR /app
 

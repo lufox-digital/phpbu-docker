@@ -105,6 +105,19 @@
         "COPY --from=(?<depName>[^:]+):(?<currentValue>[^@]+)@(?<currentDigest>sha256:[a-f0-9]+)"
       ],
       "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Version and commit of the MongoDB tools that the Dockerfile builds from source",
+      "fileMatch": [
+        "^Dockerfile$"
+      ],
+      "matchStrings": [
+        "ARG MONGO_TOOLS_VERSION=(?<currentValue>\\S+)\\nARG MONGO_TOOLS_COMMIT=(?<currentDigest>[a-f0-9]{40})"
+      ],
+      "depNameTemplate": "mongodb/mongo-tools",
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "semver"
     }
   ]
 }

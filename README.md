@@ -283,7 +283,7 @@ skip-ssl-verify-server-cert
 |------|--------|---------|
 | MySQL/MariaDB | `mysqldump` | minimal, full |
 | PostgreSQL | `pg_dump` | minimal, full |
-| MongoDB | `mongodump` | minimal, full |
+| MongoDB | `mongodump`, `mongorestore` | minimal, full |
 | Redis | `redis-cli` | minimal, full |
 | Tar archives | `tar` | minimal, full |
 
