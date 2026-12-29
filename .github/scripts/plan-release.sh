@@ -202,8 +202,9 @@ docker pull ${pin_full}
 
 \`\`\`bash
 cosign verify ${pin_minimal} \\
-  --certificate-identity-regexp \"https://github.com/${REPO}\" \\
-  --certificate-oidc-issuer \"https://token.actions.githubusercontent.com\"
+  --certificate-identity https://github.com/lufox-digital/.github/.github/workflows/build-container-bake.yml@refs/heads/main \\
+  --certificate-github-workflow-repository ${REPO} \\
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
 \`\`\`
 
 SBOM (in-image attestation): \`docker buildx imagetools inspect ${pin_minimal} --format '{{ json .SBOM }}'\`"

@@ -38,7 +38,7 @@ docker pull ghcr.io/lufox-digital/phpbu-docker:full
   - PHP hardening (disabled dangerous functions, secure defaults)
 - **Supply chain security**:
   - Cosign-signed images with keyless OIDC
-  - SBOM (Software Bill of Materials) included
+  - SBOM (Software Bill of Materials) as signed CycloneDX attestation and inside the image
   - SLSA Build Level 3 provenance attestation
   - Daily vulnerability scanning (Trivy)
   - OpenSSF Scorecard monitoring
@@ -51,8 +51,9 @@ docker pull ghcr.io/lufox-digital/phpbu-docker:latest
 
 # Verify signature (optional but recommended)
 cosign verify ghcr.io/lufox-digital/phpbu-docker:latest \
-  --certificate-identity-regexp "https://github.com/lufox-digital/phpbu-docker" \
-  --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+  --certificate-identity https://github.com/lufox-digital/.github/.github/workflows/build-container-bake.yml@refs/heads/main \
+  --certificate-github-workflow-repository lufox-digital/phpbu-docker \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
 # Run a backup
 docker run --rm \
@@ -385,7 +386,7 @@ docker compose run --rm phpbu --simulate --configuration=/config/backup.json
 | Feature | Tool |
 |---------|------|
 | Image signing | Cosign (keyless OIDC) |
-| SBOM generation | SPDX format |
+| SBOM | CycloneDX attestation (Composer lock file plus Syft scan), SPDX inside the image |
 | Provenance | SLSA Build Level 3 |
 | Vulnerability scanning | Trivy |
 | Secrets detection | Gitleaks |
@@ -394,21 +395,31 @@ docker compose run --rm phpbu --simulate --configuration=/config/backup.json
 
 ### Verify Image Signature
 
+A shared workflow of the organization builds and signs the images. The certificate
+names that workflow as identity and this repository as source, so the commands
+check both.
+
 ```bash
 # Verify signature
 cosign verify ghcr.io/lufox-digital/phpbu-docker:latest \
-  --certificate-identity-regexp "https://github.com/lufox-digital/phpbu-docker" \
-  --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+  --certificate-identity https://github.com/lufox-digital/.github/.github/workflows/build-container-bake.yml@refs/heads/main \
+  --certificate-github-workflow-repository lufox-digital/phpbu-docker \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
-# Download SBOM (in-image BuildKit attestation, one document per platform)
+# Verify and download the CycloneDX SBOM (packages of the linux/amd64 image)
+cosign verify-attestation ghcr.io/lufox-digital/phpbu-docker:latest --type cyclonedx \
+  --certificate-identity https://github.com/lufox-digital/.github/.github/workflows/build-container-bake.yml@refs/heads/main \
+  --certificate-github-workflow-repository lufox-digital/phpbu-docker \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com > attestation.json &&
+  jq '.payload | @base64d | fromjson | .predicate' attestation.json > sbom.cdx.json
+
+# Download the SPDX SBOM (in-image BuildKit attestation, one document per platform)
 docker buildx imagetools inspect ghcr.io/lufox-digital/phpbu-docker:latest \
-  --format '{{ json .SBOM }}' > sbom.json
+  --format '{{ json .SBOM }}' > sbom.spdx.json
 
-# Verify provenance
-cosign verify-attestation ghcr.io/lufox-digital/phpbu-docker:latest \
-  --type slsaprovenance \
-  --certificate-identity-regexp "https://github.com/lufox-digital/phpbu-docker" \
-  --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+# Show provenance (in-image BuildKit attestation, one document per platform)
+docker buildx imagetools inspect ghcr.io/lufox-digital/phpbu-docker:latest \
+  --format '{{ json .Provenance }}' > provenance.json
 ```
 
 See [SECURITY.md](SECURITY.md) for vulnerability reporting.
