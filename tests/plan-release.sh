@@ -108,6 +108,13 @@ expect pinned true v1.0.0 "docker pull ghcr.io/lufox-digital/phpbu-docker@sha256
 new_repo pull-labels
 expect pull-labels true v1.0.0 "# full: all sync adapters"
 
+# The shared build workflow signs the image, so it is the identity.
+new_repo verify-identity
+expect verify-identity true v1.0.0 "--certificate-identity https://github.com/lufox-digital/.github/.github/workflows/build-container-bake.yml@refs/heads/main \\"
+
+new_repo verify-source
+expect verify-source true v1.0.0 "--certificate-github-workflow-repository netresearch/phpbu-docker \\"
+
 new_repo released-at-head
 g tag -a v1.0.0 -m v1.0.0
 RELEASED=v1.0.0 expect released-at-head false "*already carries the released tag v1.0.0*"

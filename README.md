@@ -51,8 +51,9 @@ docker pull ghcr.io/lufox-digital/phpbu-docker:latest
 
 # Verify signature (optional but recommended)
 cosign verify ghcr.io/lufox-digital/phpbu-docker:latest \
-  --certificate-identity-regexp "https://github.com/lufox-digital/phpbu-docker" \
-  --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+  --certificate-identity https://github.com/lufox-digital/.github/.github/workflows/build-container-bake.yml@refs/heads/main \
+  --certificate-github-workflow-repository lufox-digital/phpbu-docker \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
 # Run a backup
 docker run --rm \
@@ -394,21 +395,24 @@ docker compose run --rm phpbu --simulate --configuration=/config/backup.json
 
 ### Verify Image Signature
 
+A shared workflow of the organization builds and signs the images. The certificate
+names that workflow as identity and this repository as source, so the commands
+check both.
+
 ```bash
 # Verify signature
 cosign verify ghcr.io/lufox-digital/phpbu-docker:latest \
-  --certificate-identity-regexp "https://github.com/lufox-digital/phpbu-docker" \
-  --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+  --certificate-identity https://github.com/lufox-digital/.github/.github/workflows/build-container-bake.yml@refs/heads/main \
+  --certificate-github-workflow-repository lufox-digital/phpbu-docker \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
 # Download SBOM (in-image BuildKit attestation, one document per platform)
 docker buildx imagetools inspect ghcr.io/lufox-digital/phpbu-docker:latest \
   --format '{{ json .SBOM }}' > sbom.json
 
-# Verify provenance
-cosign verify-attestation ghcr.io/lufox-digital/phpbu-docker:latest \
-  --type slsaprovenance \
-  --certificate-identity-regexp "https://github.com/lufox-digital/phpbu-docker" \
-  --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+# Show provenance (in-image BuildKit attestation, one document per platform)
+docker buildx imagetools inspect ghcr.io/lufox-digital/phpbu-docker:latest \
+  --format '{{ json .Provenance }}' > provenance.json
 ```
 
 See [SECURITY.md](SECURITY.md) for vulnerability reporting.

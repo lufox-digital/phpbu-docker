@@ -68,11 +68,13 @@ This project implements the following security practices:
 ```bash
 # Verify image signature
 cosign verify ghcr.io/lufox-digital/phpbu-docker:latest \
-  --certificate-identity-regexp "https://github.com/lufox-digital/phpbu-docker" \
-  --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+  --certificate-identity https://github.com/lufox-digital/.github/.github/workflows/build-container-bake.yml@refs/heads/main \
+  --certificate-github-workflow-repository lufox-digital/phpbu-docker \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
-# Download and verify SBOM
-cosign download sbom ghcr.io/lufox-digital/phpbu-docker:latest > sbom.spdx.json
+# Download SBOM (in-image BuildKit attestation, one document per platform)
+docker buildx imagetools inspect ghcr.io/lufox-digital/phpbu-docker:latest \
+  --format '{{ json .SBOM }}' > sbom.json
 ```
 
 ## Security Contact
