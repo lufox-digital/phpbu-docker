@@ -11,10 +11,10 @@ Production-ready Docker image for [phpbu](https://github.com/sebastianfeldmann/p
 
 ## Image Variants
 
-| Variant | Tag | Size | Use Case |
-|---------|-----|------|----------|
-| **Minimal** | `latest`, `minimal` | ~50MB | Database backups only |
-| **Full** | `full` | ~150MB | All sync adapters (S3, SFTP, Azure, etc.) |
+| Variant | Tag | Download size | Use Case |
+|---------|-----|---------------|----------|
+| **Minimal** | `latest`, `minimal` | ~77 MB | Database backups only |
+| **Full** | `full` | ~94 MB | All sync adapters (S3, SFTP, Azure, etc.) |
 
 ```bash
 # Minimal (recommended for most use cases)

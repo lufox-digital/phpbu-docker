@@ -26,6 +26,5 @@ Brief description of the changes.
 
 - [ ] My code follows the project's style guidelines
 - [ ] I have updated the documentation accordingly
-- [ ] I have added entries to CHANGELOG.md (if applicable)
 - [ ] My changes generate no new warnings
 - [ ] Any dependent changes have been merged and published
