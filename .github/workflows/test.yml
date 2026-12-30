@@ -51,7 +51,7 @@ jobs:
           docker run --rm phpbu:${{ matrix.variant }} --version | grep -E "^phpbu [0-9]+\.[0-9]+\.[0-9]+"
 
       - name: Test phpbu help
-        run: docker run --rm phpbu:${{ matrix.variant }} --help | grep -q "backup"
+        run: grep -q "backup" < <(docker run --rm phpbu:${{ matrix.variant }} --help)
 
       - name: Test non-root user
         run: |
@@ -63,15 +63,15 @@ jobs:
           # Verify entrypoint handles TZ without error
           docker run --rm -e TZ=Europe/Berlin phpbu:${{ matrix.variant }} --version
           # Verify PHP timezone is actually applied via entrypoint
-          docker run --rm -e TZ=Europe/Berlin --entrypoint sh phpbu:${{ matrix.variant }} -c '
+          grep -q "Europe/Berlin" < <(docker run --rm -e TZ=Europe/Berlin --entrypoint sh phpbu:${{ matrix.variant }} -c '
             # Simulate entrypoint TZ logic
             if printf "%s" "$TZ" | grep -Eq "^[A-Za-z0-9/_+.-]+$"; then
               printf "date.timezone = %s\n" "$TZ" > /usr/local/etc/php/conf.d/tz.ini
             fi
             php -r "echo date_default_timezone_get();"
-          ' | grep -q "Europe/Berlin"
+          ')
           # Verify invalid TZ is rejected (injection attempt)
-          docker run --rm -e 'TZ=UTC;auto_prepend_file=/tmp/evil.php' phpbu:${{ matrix.variant }} --version 2>&1 | grep -q "Invalid TZ"
+          grep -q "Invalid TZ" < <(docker run --rm -e 'TZ=UTC;auto_prepend_file=/tmp/evil.php' phpbu:${{ matrix.variant }} --version 2>&1)
 
       - name: Test read-only filesystem compatibility
         run: |
@@ -115,6 +115,9 @@ jobs:
 
       - name: Test a dump from MySQL 8
         run: tests/mysql8-dump.sh phpbu:${{ matrix.variant }}
+
+      - name: Test dump and restore with MongoDB
+        run: tests/mongodb-dump.sh phpbu:${{ matrix.variant }}
 
       - name: Test full variant extras
         if: matrix.variant == 'ci-full'
