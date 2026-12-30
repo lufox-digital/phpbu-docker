@@ -60,7 +60,7 @@ type(scope): description
 [optional footer]
 ```
 
-Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
+Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `ci`, `chore`
 
 Examples:
 ```
@@ -120,7 +120,7 @@ docker run --rm phpbu:ci --help
 
 # Run basic tests (full)
 docker run --rm phpbu:ci-full --version
-docker run --rm phpbu:ci-full which rsync gpg ssh
+docker run --rm --entrypoint which phpbu:ci-full rsync gpg ssh
 ```
 
 ### Composer Manifests
@@ -183,11 +183,14 @@ docker run --rm -i hadolint/hadolint < Dockerfile
 
 ## Release Process
 
-Releases are automated via GitHub Actions:
+Releases are automated via GitHub Actions. Do not create a version tag by hand.
 
-1. Create a tag: `git tag v1.0.0`
-2. Push the tag: `git push origin v1.0.0`
-3. CI builds, tests, signs, and pushes the image
+1. The smoke tests and the container structure test run as required checks before
+   a pull request is merged into `main`.
+2. After the merge, CI builds, pushes and signs the images.
+3. If a commit changed the image (`Dockerfile`, `app/` or `docker-bake.hcl`), CI
+   creates the tag and the GitHub release. The commit types set the version and
+   can also rule a release out, see [AGENTS.md](AGENTS.md).
 
 ## Getting Help
 
