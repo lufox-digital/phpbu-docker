@@ -102,7 +102,7 @@
         "^Dockerfile$"
       ],
       "matchStrings": [
-        "COPY --from=(?<depName>[^:]+):(?<currentValue>[^@]+)@(?<currentDigest>sha256:[a-f0-9]+)"
+        "COPY --from=(?<depName>[^:\\s]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]+)"
       ],
       "datasourceTemplate": "docker"
     },
