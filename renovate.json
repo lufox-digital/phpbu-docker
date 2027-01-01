@@ -5,8 +5,7 @@
     "docker:enableMajor",
     ":pinAllExceptPeerDependencies",
     ":semanticCommits",
-    ":preserveSemverRanges",
-    "schedule:weekly"
+    ":preserveSemverRanges"
   ],
   "labels": [
     "dependencies"
@@ -28,6 +27,16 @@
   "platformAutomerge": true,
   "automergeType": "pr",
   "packageRules": [
+    {
+      "description": "A refresh of the Composer lock files carries no release date, so the three days of the shared preset would hold it for good. Composer applies them itself: both composer.json files set config.policy.cooldown.",
+      "matchManagers": [
+        "composer"
+      ],
+      "matchUpdateTypes": [
+        "lockFileMaintenance"
+      ],
+      "minimumReleaseAge": null
+    },
     {
       "description": "Auto-merge minor and patch updates",
       "matchUpdateTypes": [
