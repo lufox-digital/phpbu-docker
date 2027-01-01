@@ -6,9 +6,10 @@
 # directory and uploads the archive to a throwaway SFTP server, and the test
 # reads the file back from that server.
 #
-# phpbu's SFTP sync needs phpseclib 2.x (it calls phpseclib\Net\SFTP). With
-# phpseclib 3 or 4 installed the class is missing, phpbu reports
-# 'phpseclib not installed' and the sync fails while the backup itself passes.
+# phpbu's SFTP sync needs one major version of phpseclib: 4.x since phpbu
+# 6.0.34 (it calls phpseclib4\Net\SFTP). With another one installed the class is
+# missing, phpbu reports 'phpseclib not installed' and the sync fails while the
+# backup itself passes.
 #
 # Usage: tests/sftp-sync.sh <image>
 

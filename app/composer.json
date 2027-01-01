@@ -19,6 +19,11 @@
     },
     "config": {
         "optimize-autoloader": true,
+        "policy": {
+            "cooldown": {
+                "period": "3 days"
+            }
+        },
         "sort-packages": true
     }
 }
