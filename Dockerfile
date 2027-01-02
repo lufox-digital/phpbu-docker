@@ -91,6 +91,15 @@ RUN composer install \
     # Clean up composer cache
     rm -rf /tmp/composer
 
+# phpbu ends with exit code 0 when the backup file exists, also after a failed
+# copy, encryption or cleanup. A scheduler reads only the exit code, so these
+# failures count here too.
+# The grep ends the build when an update changes the line.
+# hadolint ignore=SC2016
+RUN cmd=vendor/phpbu/phpbu/src/Cmd.php && \
+    sed -i 's/if (\$result->wasSuccessful()) {/if ($result->wasSuccessful() \&\& $result->noneFailed()) {/' "$cmd" && \
+    grep -qF 'if ($result->wasSuccessful() && $result->noneFailed()) {' "$cmd"
+
 # phpbu pipes a database dump into the compressor. Without pipefail the exit
 # code is the one of the compressor, and a dump that breaks off passes as a
 # good backup. The library has the switch, but phpbu never sets it.
@@ -128,6 +137,15 @@ RUN composer install \
     --classmap-authoritative && \
     # Clean up composer cache
     rm -rf /tmp/composer
+
+# phpbu ends with exit code 0 when the backup file exists, also after a failed
+# copy, encryption or cleanup. A scheduler reads only the exit code, so these
+# failures count here too.
+# The grep ends the build when an update changes the line.
+# hadolint ignore=SC2016
+RUN cmd=vendor/phpbu/phpbu/src/Cmd.php && \
+    sed -i 's/if (\$result->wasSuccessful()) {/if ($result->wasSuccessful() \&\& $result->noneFailed()) {/' "$cmd" && \
+    grep -qF 'if ($result->wasSuccessful() && $result->noneFailed()) {' "$cmd"
 
 # phpbu pipes a database dump into the compressor. Without pipefail the exit
 # code is the one of the compressor, and a dump that breaks off passes as a
