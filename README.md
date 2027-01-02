@@ -245,6 +245,12 @@ With `"compress": "gzip"`, phpbu pipes `mysqldump` into `gzip`. This image sets 
 ]
 ```
 
+### Exit Code After a Failed Copy, Encryption or Cleanup
+
+In this image phpbu ends with an exit code other than 0 when a copy to another place (`syncs`), an encryption (`crypt`) or a cleanup fails, so a scheduler such as Ofelia reports the job as failed. The finished backup file stays. Plain phpbu ends with 0 in this case and only prints a warning.
+
+The minimal image has no libraries for copies to S3, SFTP and the other targets. Use the full image for a configuration with `syncs`.
+
 ### Database Servers Without TLS or With Their Own Certificate
 
 The MariaDB client in the image requires TLS and verifies the certificate of the server. Against a server without TLS it stops with `TLS/SSL error: SSL is required, but the server does not support it`. Against a MySQL 8 server with its generated certificate it stops with `TLS/SSL error: self-signed certificate in certificate chain`. To allow such a server, put a `my.cnf` next to the phpbu configuration and set `MYSQL_HOME` to its directory (`MYSQL_HOME=/config`):
