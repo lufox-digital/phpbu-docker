@@ -3,11 +3,11 @@
 # Build stage - mongodump and mongorestore from source
 # Alpine ships version 100.14.1, whose Go modules have known vulnerabilities.
 # Remove this stage and install mongodb-tools again as soon as the Alpine
-# package has version 100.18.0 or newer.
+# package has version 100.20.1 or newer.
 FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS mongo-tools
 
-ARG MONGO_TOOLS_VERSION=100.18.0
-ARG MONGO_TOOLS_COMMIT=21a342dfee6468ad9350d156d25086da64dd03b1
+ARG MONGO_TOOLS_VERSION=100.20.1
+ARG MONGO_TOOLS_COMMIT=99fd6bc7140e31e0287a9b4ef7e03194d834c7f0
 ARG TARGETOS TARGETARCH
 
 ADD --checksum=${MONGO_TOOLS_COMMIT} https://github.com/mongodb/mongo-tools.git#${MONGO_TOOLS_VERSION} /src
